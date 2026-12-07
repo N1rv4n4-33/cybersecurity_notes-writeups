@@ -580,6 +580,118 @@ xfreerdp /u:terry.fox /p:nACFhAsbA1Xv /d:TBM.THM.LOC /v:192.168.10.51 /dynamic-r
 
 If the GPO has been applied, the `terry.fox` account will be able to RDP into Server1.
 
+## Foreign Forest Trust
+
+
+## TryVendorMe
+
+TryHackMe has decided to proceed with a partnership with TryVendorMe. As part of this partnership, certain members from TryHackMe need access to resources in TryVendorMe's domain, and vice versa. Before we can grant access to these resources, we first need to establish trust between the two forests.
+
+Start by authenticating to TryVendorMe's domain controller:
+
+
+```
+xfreerdp /u:Administrator /p:'anotherforest1!' /d:TVM.LOC /v:192.168.10.120 /dynamic-resolution
+```
+
+Once authenticated, let's look at establishing the trust between the two forests. Click Start and search for "Trust":
+
+![AD Domains and Trusts Start Menu](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768265852514.png)
+
+Open **Active Directory Domains and Trusts**:
+
+![AD Domains and Trusts Panel](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768265888203.png)
+
+Right-click on the `tvm.loc` domain and select **Properties** and then **Trusts**. Click the **New Trust** button:
+
+![New Trust Panel](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768265931398.png)
+
+Click **Next** on the first screen and then provide the domain name of `thm.loc`:
+
+![New Trust Wizard](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768265973840.png)
+
+Select the **Forest Trust** option, since we control both forests:
+
+![Trust Type Wizard](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266084152.png)
+
+Since resources need to be shared in both directions, we need to configure a **Two-way** trust relationship:
+
+![Two-Way Trust](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266064647.png)
+
+Since we have the credentials for the TryHackMe domain, select the option to configure the trust relationship for both domains:
+
+![Sides of Trust Wizard](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266234716.png)
+
+Provide the credentials for the TryHackMe domain (`Administrator`:`learningadisfun1!`) and select the **Forest-wide authentication** method twice for both domains:
+
+![Forest-Wide authentication configuration](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266234738.png)
+
+Once ready, hit **Next** to configure the trust:
+
+![Trust Selections complete](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266234719.png)
+
+Select the option to confirm **both the outgoing and incoming trusts**:
+
+![Confirm outgoing trust](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266544353.png)
+
+Once confirmed, you should see the following:
+
+![Finish Wizard](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266544340.png)
+
+## Sharing Resources
+
+Now that our trust relationship has been established, we can share resources. On the TVM domain controller, open **Active Directory Users and Computers** and look for the `Groups` OU:
+
+![AD Groups](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266544374.png)
+
+We want to grant `Claire` from TryHackMe administrative access to Server2. Let's configure this by adding the account to the `Server Admins` group. Right-click on this group and select **Properties**:
+
+ ![Add to Server Admins](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768266544346.png)
+
+Under the **Members** tab, click the **Add** button:
+
+![Add members to the group](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1780398727764.png)
+
+In the text box, let's add Claire's account using “THM\Claire” and then select Check Names. You need to specify THM\ to indicate that Claire does not belong to the TVM domain:
+
+![Add Claire via the Members Panel](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1783403269337.png)
+
+Click **OK**, then **OK** again, and Claire's account will be added. Now that `Claire` is a server admin in the TryVendorMe domain, the account can be used to authenticate to `Server2` using the following credentials:
+
+
+```
+xfreerdp /u:Claire /p:'learningadisfun1!' /d:THM.LOC /v:192.168.10.52 /dynamic-resolution
+```
+
+## Bidirectional Trust
+
+As mentioned before, we have created a bidirectional trust relationship between the tvm.loc and thm.loc domains. However, given that thm.loc and tbm.thm.loc are part of the same forest in a parent-child configuration, this trust now also extends between the `tvm.loc` and `tbm.thm.loc` domains.
+
+Using your RDP session on TBM's DC, let's explore this in AD Users and Computers by adding the `alice.king` account to the `Product Admins` group. Let's start by confirming that we can actually see the `tvm.loc` domain from TBM. Right-click on `tbm.thm.loc`, select the **Change Domain** option and change it to `tvm.loc`:
+
+![Change domain](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768268008446.png)
+
+This will allow you to view the entire `tvm.loc` domain directly from the TBM DC. Change the domain back to `tbm.thm.loc` and let's add `tvm\alice.king` to the `Product Admins` group using the same **Properties** -> **Members** -> **Add** step we followed last time:
+
+![Add alice king](https://cdn-images.tryhackme.com/user-uploads/6241db5522713b00497f96ac/room-content/6241db5522713b00497f96ac-1783425564243.png)
+
+Once added, it should look like this:
+
+![Alice king group membership](https://cdn-images.tryhackme.com/user-uploads/6093e17fa004d20049b6933e/room-content/6093e17fa004d20049b6933e-1768268008454.png)
+
+Click **OK** to apply the change. Given that we have configured the GPO in the previous task to grant all `Product Admins` local administrator rights on servers, the `alice.king` account should now be able to authenticate to `Server1`. Let's just step back and admire how interconnected we can create things in AD:
+
+1. The `alice.king` account is being managed in the `tvm.loc` domain.
+2. There is bidirectional trust between the `tvm.loc` and `thm.loc` forests.
+3. Given that `tbm.thm.loc` is a child domain of `thm.loc`, there is intrinsic bidrectional trust between these domains in the `thm.loc` forest.
+4. This means that there is bidirectional trust between `tvm.loc` and `tbm.thm.loc`, which allows us to make the `alice.king` account a member of the `Product Admins` group.
+5. The `Product Admins` group is being managed in the `tbm.thm.loc` domain. `Server1` is in the `Servers` OU of  the `tbm.thm.loc` domain where a GPO has been configured to grant `Product Admins` local admin rights to all machines in this OU.
+6. Therefore, the `alice.king` account from `tvm.loc` now has local administrative rights over `Server1`!
+
+Let's test this by authenticating to Server1 using the `alice.king` account:
 
 
 
+```
+xfreerdp /u:alice.king /p:Rhtv7924 /d:TVM.LOC /v:192.168.10.51 /dynamic-resolution
+```
