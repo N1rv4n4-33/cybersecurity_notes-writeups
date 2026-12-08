@@ -2,14 +2,15 @@
 .obsidian/
 .trash/
 
-# All image attachments
-*.png
-*.jpg
-*.jpeg
-*.webp
-*.gif
-*.bmp
 
+# Allow screenshots
+!Screenshots/
+!Screenshots/**/*.png
+!Screenshots/**/*.jpg
+!Screenshots/**/*.jpeg
+!Screenshots/**/*.webp
+!Screenshots/**/*.gif
+!Screenshots/**/*.bmp
 
 # Operating system files
 .DS_Store
