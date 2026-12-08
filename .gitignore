@@ -10,11 +10,6 @@
 *.gif
 *.bmp
 
-# Screenshot directories
-**/screenshots/
-
-# Pasted Obsidian images
-Pasted image *
 
 # Operating system files
 .DS_Store
